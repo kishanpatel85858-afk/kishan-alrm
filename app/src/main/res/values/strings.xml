@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Kishan Alarm Pro</string>
+    <string name="alarm_channel_name">Strict Alarms</string>
+    <string name="alarm_channel_description">Full-screen wake-up alarms that ring until the selected mission is completed.</string>
+    <string name="sleep_channel_name">Sleep Sounds</string>
+    <string name="sleep_channel_description">Ambient sleep soundscape playback controls.</string>
+    <string name="default_ringtone_title">Cosmic Pulse (Built-in)</string>
+</resources>

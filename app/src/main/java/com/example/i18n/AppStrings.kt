@@ -1,0 +1,130 @@
+package com.example.i18n
+
+import androidx.compose.runtime.staticCompositionLocalOf
+import com.example.model.AppLanguage
+
+data class AppStrings(
+    val appTitle: String,
+    val navAlarms: String,
+    val navSleep: String,
+    val navPro: String,
+    val navSettings: String,
+    val addAlarm: String,
+    val editAlarm: String,
+    val nextAlarmPrefix: String,
+    val noUpcomingAlarms: String,
+    val sleepDashboard: String,
+    val settingsTitle: String,
+    val premiumTitle: String,
+    val startMission: String,
+    val snooze: String,
+    val saveAlarm: String,
+    val deleteAlarm: String,
+    val selectMission: String,
+    val configureMission: String,
+    val cloudBackupTitle: String,
+    val signInWithGoogle: String,
+    val backupNow: String,
+    val restoreBackup: String
+)
+
+fun stringsFor(language: AppLanguage): AppStrings = when (language) {
+    AppLanguage.EN -> AppStrings(
+        appTitle = "KISHAN ALARM PRO",
+        navAlarms = "Alarms",
+        navSleep = "Sleep",
+        navPro = "Pro",
+        navSettings = "Settings",
+        addAlarm = "New Alarm",
+        editAlarm = "Edit Alarm",
+        nextAlarmPrefix = "Next alarm in",
+        noUpcomingAlarms = "No active alarms scheduled",
+        sleepDashboard = "Sleep Sanctuary",
+        settingsTitle = "Settings",
+        premiumTitle = "Kishan Pro",
+        startMission = "Start Mission to Dismiss",
+        snooze = "Snooze",
+        saveAlarm = "Save Alarm",
+        deleteAlarm = "Delete Alarm",
+        selectMission = "Choose Mission",
+        configureMission = "Configure Mission",
+        cloudBackupTitle = "Firebase Cloud Backup",
+        signInWithGoogle = "Sign in with Google",
+        backupNow = "Back Up Now",
+        restoreBackup = "Restore from Cloud"
+    )
+    AppLanguage.HI -> AppStrings(
+        appTitle = "KISHAN ALARM PRO",
+        navAlarms = "अलार्म",
+        navSleep = "नींद",
+        navPro = "प्रो",
+        navSettings = "सेटिंग्स",
+        addAlarm = "नया अलार्म",
+        editAlarm = "अलार्म बदलें",
+        nextAlarmPrefix = "अगला अलार्म",
+        noUpcomingAlarms = "कोई सक्रिय अलार्म नहीं है",
+        sleepDashboard = "स्लीप डैशबोर्ड",
+        settingsTitle = "सेटिंग्स",
+        premiumTitle = "किशन प्रो",
+        startMission = "मिशन पूरा कर बंद करें",
+        snooze = "स्नूज़",
+        saveAlarm = "अलार्म सहेजें",
+        deleteAlarm = "अलार्म हटाएं",
+        selectMission = "मिशन चुनें",
+        configureMission = "मिशन सेटअप",
+        cloudBackupTitle = "क्लाउड बैकअप",
+        signInWithGoogle = "Google से साइन इन करें",
+        backupNow = "बैकअप लें",
+        restoreBackup = "क्लाउड से पुनर्स्थापित करें"
+    )
+    AppLanguage.ES -> AppStrings(
+        appTitle = "KISHAN ALARM PRO",
+        navAlarms = "Alarmas",
+        navSleep = "Sueño",
+        navPro = "Pro",
+        navSettings = "Ajustes",
+        addAlarm = "Nueva Alarma",
+        editAlarm = "Editar Alarma",
+        nextAlarmPrefix = "Próxima alarma en",
+        noUpcomingAlarms = "Sin alarmas activas",
+        sleepDashboard = "Panel de Sueño",
+        settingsTitle = "Configuración",
+        premiumTitle = "Kishan Pro",
+        startMission = "Iniciar Misión",
+        snooze = "Posponer",
+        saveAlarm = "Guardar Alarma",
+        deleteAlarm = "Eliminar Alarma",
+        selectMission = "Elegir Misión",
+        configureMission = "Configurar Misión",
+        cloudBackupTitle = "Copia en la Nube",
+        signInWithGoogle = "Iniciar con Google",
+        backupNow = "Respaldar Ahora",
+        restoreBackup = "Restaurar"
+    )
+    AppLanguage.FR -> AppStrings(
+        appTitle = "KISHAN ALARM PRO",
+        navAlarms = "Alarmes",
+        navSleep = "Sommeil",
+        navPro = "Pro",
+        navSettings = "Réglages",
+        addAlarm = "Nouvelle Alarme",
+        editAlarm = "Modifier l'Alarme",
+        nextAlarmPrefix = "Prochaine alarme dans",
+        noUpcomingAlarms = "Aucune alarme active",
+        sleepDashboard = "Espace Sommeil",
+        settingsTitle = "Paramètres",
+        premiumTitle = "Kishan Pro",
+        startMission = "Démarrer la Mission",
+        snooze = "Répéter",
+        saveAlarm = "Enregistrer",
+        deleteAlarm = "Supprimer",
+        selectMission = "Choisir Mission",
+        configureMission = "Configurer Mission",
+        cloudBackupTitle = "Sauvegarde Cloud",
+        signInWithGoogle = "Connexion Google",
+        backupNow = "Sauvegarder",
+        restoreBackup = "Restaurer"
+    )
+}
+
+val LocalAppStrings = staticCompositionLocalOf { stringsFor(AppLanguage.EN) }

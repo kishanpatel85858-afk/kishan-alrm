@@ -1,0 +1,105 @@
+{
+  "entities": {
+    "AlarmBackup": {
+      "title": "AlarmBackup",
+      "description": "Cloud-backed alarm configuration and mission parameters.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "localId": { "type": "integer", "description": "Local Room primary key" },
+        "hour": { "type": "integer", "description": "Alarm hour (0-23)" },
+        "minute": { "type": "integer", "description": "Alarm minute (0-59)" },
+        "label": { "type": "string", "description": "Alarm label" },
+        "enabled": { "type": "boolean", "description": "Whether alarm is active" },
+        "repeatDaysMask": { "type": "integer", "description": "7-bit weekday mask" },
+        "specificDateMillis": { "type": "integer", "description": "Optional one-shot date epoch millis" },
+        "ringtoneUri": { "type": "string", "description": "Optional custom ringtone URI" },
+        "ringtoneTitle": { "type": "string", "description": "Ringtone display name" },
+        "vibrate": { "type": "boolean", "description": "Vibration toggle" },
+        "snoozeMinutes": { "type": "integer", "description": "Snooze duration in minutes" },
+        "maxSnoozeCount": { "type": "integer", "description": "Maximum allowed snoozes" },
+        "missionType": {
+          "type": "string",
+          "enum": ["NONE", "BARCODE", "MATH", "TYPING", "MEMORY", "PHOTO", "WALKING", "EXERCISE", "PUSHUP", "SAPATA", "RUNNING", "SHAKE"]
+        },
+        "missionDifficulty": {
+          "type": "string",
+          "enum": ["EASY", "MEDIUM", "HARD"]
+        },
+        "missionConfigJson": { "type": "string", "description": "Mission parameters string" },
+        "volumePercent": { "type": "integer", "description": "Alarm volume 0-100" },
+        "gradualVolume": { "type": "boolean", "description": "Gradual volume fade-in" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": [
+        "userId", "localId", "hour", "minute", "label", "enabled",
+        "repeatDaysMask", "ringtoneTitle", "vibrate", "snoozeMinutes",
+        "maxSnoozeCount", "missionType", "missionDifficulty",
+        "missionConfigJson", "volumePercent", "gradualVolume",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "AlarmHistoryBackup": {
+      "title": "AlarmHistoryBackup",
+      "description": "Completed alarm wake-up history entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "alarmLabel": { "type": "string" },
+        "scheduledTimeMillis": { "type": "integer" },
+        "dismissedTimeMillis": { "type": "integer" },
+        "missionType": {
+          "type": "string",
+          "enum": ["NONE", "BARCODE", "MATH", "TYPING", "MEMORY", "PHOTO", "WALKING", "EXERCISE", "PUSHUP", "SAPATA", "RUNNING", "SHAKE"]
+        },
+        "snoozeCount": { "type": "integer" },
+        "sleepDurationMinutes": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "alarmLabel", "scheduledTimeMillis", "dismissedTimeMillis",
+        "missionType", "snoozeCount", "sleepDurationMinutes", "createdAt"
+      ]
+    },
+    "UserPreferencesBackup": {
+      "title": "UserPreferencesBackup",
+      "description": "Sleep schedule and app settings backup.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "bedtimeHour": { "type": "integer" },
+        "bedtimeMinute": { "type": "integer" },
+        "wakeHour": { "type": "integer" },
+        "wakeMinute": { "type": "integer" },
+        "targetSleepMinutes": { "type": "integer" },
+        "themeMode": { "type": "string", "enum": ["DARK", "LIGHT", "SYSTEM"] },
+        "languageCode": { "type": "string" },
+        "defaultVolume": { "type": "integer" },
+        "defaultVibrate": { "type": "boolean" },
+        "defaultMissionDifficulty": { "type": "string", "enum": ["EASY", "MEDIUM", "HARD"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "bedtimeHour", "bedtimeMinute", "wakeHour", "wakeMinute",
+        "targetSleepMinutes", "themeMode", "languageCode", "defaultVolume",
+        "defaultVibrate", "defaultMissionDifficulty", "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/alarms/{alarmId}": {
+      "schema": { "$ref": "#/entities/AlarmBackup" },
+      "description": "User's backed-up smart alarms"
+    },
+    "/users/{userId}/history/{historyId}": {
+      "schema": { "$ref": "#/entities/AlarmHistoryBackup" },
+      "description": "User's wake-up history records"
+    },
+    "/users/{userId}/preferences/{prefId}": {
+      "schema": { "$ref": "#/entities/UserPreferencesBackup" },
+      "description": "User's sleep schedule and app preferences"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Kishan Alarm Pro",
+  "description": "Smart native Android alarm clock with mission-based dismissal, sleep dashboard, and optional Firebase cloud backup.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

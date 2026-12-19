@@ -1,0 +1,165 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidMissionType(missionType) {
+      return missionType is string &&
+        missionType in ['NONE', 'BARCODE', 'MATH', 'TYPING', 'MEMORY', 'PHOTO', 'WALKING', 'EXERCISE', 'PUSHUP', 'SAPATA', 'RUNNING', 'SHAKE'];
+    }
+
+    function isValidDifficulty(diff) {
+      return diff is string && diff in ['EASY', 'MEDIUM', 'HARD'];
+    }
+
+    function isValidAlarmBackup(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.localId is int && data.localId >= 0 &&
+        data.hour is int && data.hour >= 0 && data.hour <= 23 &&
+        data.minute is int && data.minute >= 0 && data.minute <= 59 &&
+        data.label is string && data.label.size() <= 100 &&
+        data.enabled is bool &&
+        data.repeatDaysMask is int && data.repeatDaysMask >= 0 && data.repeatDaysMask <= 127 &&
+        (!('specificDateMillis' in data) || (data.specificDateMillis is int && data.specificDateMillis >= 0)) &&
+        (!('ringtoneUri' in data) || (data.ringtoneUri is string && data.ringtoneUri.size() <= 500)) &&
+        data.ringtoneTitle is string && data.ringtoneTitle.size() <= 100 &&
+        data.vibrate is bool &&
+        data.snoozeMinutes is int && data.snoozeMinutes >= 1 && data.snoozeMinutes <= 60 &&
+        data.maxSnoozeCount is int && data.maxSnoozeCount >= 0 && data.maxSnoozeCount <= 10 &&
+        isValidMissionType(data.missionType) &&
+        isValidDifficulty(data.missionDifficulty) &&
+        data.missionConfigJson is string && data.missionConfigJson.size() <= 4000 &&
+        data.volumePercent is int && data.volumePercent >= 0 && data.volumePercent <= 100 &&
+        data.gradualVolume is bool &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidHistoryBackup(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.alarmLabel is string && data.alarmLabel.size() <= 100 &&
+        data.scheduledTimeMillis is int && data.scheduledTimeMillis >= 0 &&
+        data.dismissedTimeMillis is int && data.dismissedTimeMillis >= 0 &&
+        isValidMissionType(data.missionType) &&
+        data.snoozeCount is int && data.snoozeCount >= 0 && data.snoozeCount <= 100 &&
+        data.sleepDurationMinutes is int && data.sleepDurationMinutes >= 0 && data.sleepDurationMinutes <= 1440 &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidPreferencesBackup(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.bedtimeHour is int && data.bedtimeHour >= 0 && data.bedtimeHour <= 23 &&
+        data.bedtimeMinute is int && data.bedtimeMinute >= 0 && data.bedtimeMinute <= 59 &&
+        data.wakeHour is int && data.wakeHour >= 0 && data.wakeHour <= 23 &&
+        data.wakeMinute is int && data.wakeMinute >= 0 && data.wakeMinute <= 59 &&
+        data.targetSleepMinutes is int && data.targetSleepMinutes >= 60 && data.targetSleepMinutes <= 960 &&
+        data.themeMode is string && data.themeMode in ['DARK', 'LIGHT', 'SYSTEM'] &&
+        data.languageCode is string && data.languageCode.size() >= 2 && data.languageCode.size() <= 10 &&
+        data.defaultVolume is int && data.defaultVolume >= 0 && data.defaultVolume <= 100 &&
+        data.defaultVibrate is bool &&
+        isValidDifficulty(data.defaultMissionDifficulty) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/alarms/{alarmId} {
+      allow get: if isOwner(userId) && isValidId(alarmId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(alarmId) &&
+        incoming().keys().hasAll([
+          'userId', 'localId', 'hour', 'minute', 'label', 'enabled',
+          'repeatDaysMask', 'ringtoneTitle', 'vibrate', 'snoozeMinutes',
+          'maxSnoozeCount', 'missionType', 'missionDifficulty',
+          'missionConfigJson', 'volumePercent', 'gradualVolume',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'localId', 'hour', 'minute', 'label', 'enabled',
+          'repeatDaysMask', 'specificDateMillis', 'ringtoneUri',
+          'ringtoneTitle', 'vibrate', 'snoozeMinutes', 'maxSnoozeCount',
+          'missionType', 'missionDifficulty', 'missionConfigJson',
+          'volumePercent', 'gradualVolume', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidAlarmBackup(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(alarmId) &&
+        isValidAlarmBackup(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'localId', 'hour', 'minute', 'label', 'enabled',
+          'repeatDaysMask', 'specificDateMillis', 'ringtoneUri',
+          'ringtoneTitle', 'vibrate', 'snoozeMinutes', 'maxSnoozeCount',
+          'missionType', 'missionDifficulty', 'missionConfigJson',
+          'volumePercent', 'gradualVolume', 'updatedAt'
+        ]);
+      allow delete: if isOwner(userId) && isValidId(alarmId);
+    }
+
+    match /users/{userId}/history/{historyId} {
+      allow get: if isOwner(userId) && isValidId(historyId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(historyId) &&
+        incoming().keys().hasAll([
+          'userId', 'alarmLabel', 'scheduledTimeMillis', 'dismissedTimeMillis',
+          'missionType', 'snoozeCount', 'sleepDurationMinutes', 'createdAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'alarmLabel', 'scheduledTimeMillis', 'dismissedTimeMillis',
+          'missionType', 'snoozeCount', 'sleepDurationMinutes', 'createdAt'
+        ]) &&
+        isValidHistoryBackup(incoming(), userId);
+      allow update: if false;
+      allow delete: if isOwner(userId) && isValidId(historyId);
+    }
+
+    match /users/{userId}/preferences/{prefId} {
+      allow get: if isOwner(userId) && isValidId(prefId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(prefId) &&
+        incoming().keys().hasAll([
+          'userId', 'bedtimeHour', 'bedtimeMinute', 'wakeHour', 'wakeMinute',
+          'targetSleepMinutes', 'themeMode', 'languageCode', 'defaultVolume',
+          'defaultVibrate', 'defaultMissionDifficulty', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'bedtimeHour', 'bedtimeMinute', 'wakeHour', 'wakeMinute',
+          'targetSleepMinutes', 'themeMode', 'languageCode', 'defaultVolume',
+          'defaultVibrate', 'defaultMissionDifficulty', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidPreferencesBackup(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(prefId) &&
+        isValidPreferencesBackup(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'bedtimeHour', 'bedtimeMinute', 'wakeHour', 'wakeMinute',
+          'targetSleepMinutes', 'themeMode', 'languageCode', 'defaultVolume',
+          'defaultVibrate', 'defaultMissionDifficulty', 'updatedAt'
+        ]);
+      allow delete: if isOwner(userId) && isValidId(prefId);
+    }
+  }
+}
